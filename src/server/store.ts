@@ -219,6 +219,12 @@ export class MatchStore {
         const patch: EventPatch = {};
         for (const key of PATCH_KEYS) if (cmd.patch && key in cmd.patch) (patch as Record<string, unknown>)[key] = cmd.patch[key];
         if (patch.team !== undefined && !isTeam(patch.team)) return refuse('Équipe inconnue.');
+        if (patch.kind !== undefined && !['normal', 'own', 'penalty'].includes(patch.kind)) return refuse('Type de but inconnu.');
+        if (patch.color !== undefined && patch.color !== 'yellow' && patch.color !== 'red') return refuse('Carton inconnu.');
+        if (patch.minute !== undefined && (typeof patch.minute !== 'string' || !patch.minute.trim() || patch.minute.length > 10)) return refuse('Minute invalide.');
+        for (const key of ['scorer', 'assist', 'player', 'in', 'out'] as const) {
+          if (patch[key] !== undefined && patch[key] !== null && typeof patch[key] !== 'string') return refuse('Joueur inconnu.');
+        }
         if (Object.keys(patch).length === 0) return refuse('Rien à modifier.');
         return record({ type: 'edit', target: cmd.target, patch });
       }

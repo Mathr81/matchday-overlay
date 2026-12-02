@@ -246,6 +246,8 @@
     color: transparent;
     -webkit-text-stroke: 2px var(--ink);
     opacity: 0;
+    /* Calque à part : quand la découpe de la couleur bouge, le texte n'est pas redessiné. */
+    will-change: transform;
   }
   .row span {
     margin-right: 0.35em;

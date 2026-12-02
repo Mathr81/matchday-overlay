@@ -49,9 +49,9 @@ Trois thèmes complets, à choisir dans la page d'admin (ou par une adresse Comp
 
 | Thème | Allure | Mouvement |
 |---|---|---|
-| **Tigre** | Bandes inclinées orange et noir, grosses lettres en italique | Coups de griffe : les blocs s'ouvrent en biais, les mots s'étirent |
-| **Régie** | Verre sombre, angles droits, chiffres en police de console | Un trait blanc se trace, la surface se déplie à partir de lui, les textes montent |
-| **Clair** | Pastilles blanches, disques, texte en minuscules | Tout rebondit : les pastilles gonflent, confettis sur les buts |
+| **Tigre** | Bandes inclinées orange et noir, grosses lettres en italique | Coups de griffe : trois griffes déchirent l'image sur un but, la couleur de l'équipe s'ouvre dans la déchirure, les mots s'étirent |
+| **Régie** | Verre sombre, angles droits, chiffres en police de console | Un trait blanc se trace, la surface se déplie à partir de lui, les mots se construisent en tranches, les chiffres se décodent |
+| **Clair** | Pastilles blanches, disques, texte en minuscules | Tout rebondit : les pastilles gonflent, rayons de soleil, lettres en gélatine et confettis sur les buts |
 
 Les couleurs, logos et noms viennent toujours de la configuration. Des aperçus sont dans `docs/maquettes/` (fichiers `03` à `05`).
 
@@ -98,7 +98,8 @@ Dans la page d'admin, section « vMix ».
 - Un stinger est une transition dans vMix : la fonction `Stinger1` envoie le plan de prévisualisation à l'antenne. Ne l'accroche à un but que si c'est ce que tu veux.
 - Si vMix ne répond pas, l'appel est noté dans « Derniers appels » et l'habillage s'affiche quand même.
 - Une correction sans annonce (bouton + du score) ne déclenche rien, et rien ne part pendant une simulation.
-- Un délai en millisecondes permet de caler l'appel sur l'animation (le plein écran d'un but dure environ deux secondes et demie).
+- Un délai en millisecondes permet de caler l'appel sur l'animation (le plein écran d'un but dure un peu plus de trois secondes).
+- Avec le thème Tigre, la couleur de l'équipe couvre tout l'écran entre 0,4 s et 1,2 s environ après le but : un changement de plan (vers un ralenti par exemple) avec un délai d'environ 500 ms passe dessous sans se voir.
 
 ### Piloter l'affichage depuis Companion ou un Stream Deck
 
@@ -190,7 +191,7 @@ Recharger l'overlay ou redémarrer le serveur ne perd ni le score ni le chrono.
 Tout ce qui suit a été construit et contrôlé dans un navigateur, par captures, mais pas encore vu sur le PC de régie :
 
 - dans vMix ou OBS : les panneaux, les prolongations et les tirs au but, le format vertical, les thèmes Régie et Clair ;
-- la fluidité réelle des animations (les captures ne montrent que des images fixes) ;
+- la fluidité réelle des animations dans vMix (elles ont été vérifiées image par image et mesurées à plus de 120 images par seconde dans Chrome, pas dans vMix) ;
 - l'effet des déclencheurs vMix : les fonctions des exemples (`OverlayInput2In`, `ReplayMarkInOut`) sont à confirmer avec le bouton « Tester » ;
 - l'envoi d'un logo par le sélecteur de fichiers de l'admin ;
 - les marges du format vertical sur un vrai live TikTok, et la façon de produire ce flux.

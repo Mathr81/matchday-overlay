@@ -258,3 +258,52 @@ Vérifié : lancé depuis un dossier vide, toutes les pages, les logos et la con
 - Bibliothèque `@companion-module/base` 1.12, pour rester compatible avec Companion 4.0 et suivants. L'outil d'empaquetage impose la licence MIT au module : le dossier `companion-module/` a donc son propre fichier LICENSE.
 
 Vérifié : le module empaqueté a tourné contre le serveur avec un faux Companion (même protocole) : clé fausse signalée, clé bonne acceptée, 22 actions, 8 retours d'état, 36 variables, 63 boutons ; un bout de match joué (coup d'envoi, but avec buteur, carton, stats, pause, panneau, bandeau, thème, temps additionnel, mi-temps) avec variables et retours d'état justes à chaque pas. Non vérifié : dans un vrai Companion, sur un vrai Stream Deck.
+
+## Refonte du mouvement et revue du projet (2 décembre 2026)
+
+Demande : « dans mes souvenirs les animations/designs étaient vraiment pas dingue, utilises toutes tes capacités pour faire des animations et des graphismes dignes du meilleur graphiste et motion designer au monde. Profites en pour faire une review complète du projet et faire des fix/des améliorations. »
+
+### Méthode : enfin voir le mouvement
+
+Jusqu'ici les animations n'avaient été vues qu'en images fixes (navigateur de test à 2 images/s). Cette fois, chaque séquence a été filmée image par image avec l'horloge du navigateur pilotée (Playwright, horloge factice arrêtée entre deux images) : on obtient des planches exactes au centième de seconde, quelle que soit la vitesse de la machine. Les planches sont rangées dans `docs/maquettes/06-*` à `08-*`.
+
+### Le défaut principal : les mots ne s'étiraient pas
+
+L'idée centrale de Tigre (« les mots s'étirent de très étroit à très large en arrivant ») n'a jamais marché. La largeur de police était calculée une seule fois sur la racine du thème, et tous les `--wd` posés ou animés plus bas étaient ignorés : tout s'affichait à la même largeur. Même défaut dans Régie. Corrigé en posant la largeur sur chaque élément. C'est sans doute pour beaucoup dans l'impression de « pas dingue ».
+
+### Tigre : le but devient un vrai coup de griffe
+
+- Trois griffes (lames effilées, blanches) déchirent l'image en diagonale.
+- La couleur de l'équipe s'ouvre dans la déchirure, le noir juste devant, et couvre tout l'écran. Pendant ce temps on peut couper vers un ralenti dans vMix sans que ça se voie (voir le README).
+- Le mot claque en s'étirant (largeur 50 → 150, échelle 1,9 → 1, inclinaison qui se redresse) ; deux échos en contour partent en onde ; l'écran tremble à l'impact.
+- Le blason tombe avec un anneau et des éclats. Derrière, des rangées du mot en contour défilent en sens alternés.
+- Puis la couleur se resserre en bande inclinée (le noir suit avec un temps de retard, ce qui dessine les bords) et l'image revient autour ; liseré blanc et défilant apparaissent.
+- Sortie : nouveau coup de griffe, la bande file vers la droite, le bandeau du buteur prend le relais.
+- Le mot et le blason sont placés d'après la largeur mesurée du mot : « Victoire » ou un mot plus long se resserre au lieu de déborder.
+- La victoire reprend la même séquence, avec une phase plein écran plus longue.
+- Score : sur un but, la case de l'équipe s'illumine, un reflet la traverse, le bloc du score passe à l'orange et le chiffre rebondit. Un reflet traverse aussi le score à son entrée, et chaque bandeau (buteur, carton, remplacement, bandeau libre) une fois posé.
+
+### Régie : précision plutôt que spectacle
+
+Le but restait une bande sombre statique. Maintenant : un viseur se verrouille sur le blason, « But » se construit en six tranches horizontales qui glissent en sens alternés en se resserrant, un trait de balayage descend sur la bande, le nouveau score (« Élèves 2 – 1 Profs ») se décode chiffre par chiffre, et un filet compte le temps d'affichage.
+
+### Clair : plus de joie
+
+Rayons de soleil qui s'ouvrent et tournent derrière le disque, lettres en gélatine (écrasées en arrivant, elles rebondissent, puis une petite vague), confettis de papier plus nombreux qui basculent sur eux-mêmes en tombant, composition un peu plus grande.
+
+### Revue du code : corrections
+
+- Un moment qui ne se termine jamais (erreur dans un thème) bloquait la file pour tout le reste du match : il est maintenant abandonné au bout de 20 secondes.
+- Deux buts rapprochés : le score affichait déjà les deux buts pendant l'animation du premier. Le signal d'un but porte désormais le score juste après lui, et le score avance but par but. Vérifié sur la vraie page d'overlay reliée au serveur (0, puis 1 après la première animation, puis 2).
+- Corrections du journal : le type de but, la couleur du carton, la minute et les joueurs sont maintenant vérifiés (une minute vide ou un objet finissait à l'antenne).
+- Reste sain, sans changement : journal écrit et synchronisé sur disque avant confirmation, commandes dédoublonnées, validation de la configuration, écriture par renommage, échecs vMix sans effet sur l'habillage.
+
+### Vérifié
+
+51 tests, types sans erreur ni alerte ; séquences filmées image par image dans les deux formats ; cadence mesurée dans Chrome pendant les buts des trois thèmes : plus de 120 images par seconde en moyenne.
+
+### Pas vérifié
+
+- Le rendu et la fluidité dans vMix (navigateur intégré) et OBS. Le nouveau plein écran Tigre est plus lourd que l'ancien (grande surface découpée qui change à chaque image) ; il est fluide dans Chrome, à confirmer sur le PC de régie.
+- Les panneaux n'ont pas été refaits : ils gagnent seulement les largeurs de police qui fonctionnent enfin.
+- Le changement de plan sous le plein écran Tigre n'a pas été essayé dans vMix.

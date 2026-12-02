@@ -15,6 +15,8 @@
 
   /** Temps laissé aux éléments pour sortir avant de changer de thème. */
   const THEME_EXIT_MS = 900;
+  /** Au-delà, un moment est considéré comme bloqué (erreur dans un thème) : on passe au suivant pour ne pas geler la file. */
+  const MOMENT_MAX_MS = 20_000;
 
   let snapshot = $state<Snapshot | null>(null);
   let offset = $state(0);
@@ -62,16 +64,23 @@
     untrack(() => banner.set(want));
   });
 
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
   function next() {
     current = queue.shift() ?? null;
+    clearTimeout(watchdog);
+    if (current) watchdog = setTimeout(done, MOMENT_MAX_MS);
   }
   function onCue(cue: Cue) {
     if (cue.type === 'goal' && !heldScore && snapshot) heldScore = { ...snapshot.match.score };
     queue.push(cue);
     if (!current) next();
   }
+  /** Le score peut avancer : jusqu'au score de ce but si un autre but attend encore son animation, sinon jusqu'au vrai score. */
+  function release() {
+    heldScore = current?.type === 'goal' && queue.some((c) => c.type === 'goal') ? current.score : null;
+  }
   function done() {
-    heldScore = null;
+    release();
     next();
   }
 
@@ -90,6 +99,7 @@
     addEventListener('resize', fit);
     return () => {
       connection.close();
+      clearTimeout(watchdog);
       removeEventListener('resize', fit);
     };
   });
@@ -119,7 +129,7 @@
       {/if}
       {#if current}
         {#key current.id}
-          <theme.Moment cue={current} config={snapshot.config} hurry={queue.length > 0} onscore={() => (heldScore = null)} ondone={done} />
+          <theme.Moment cue={current} config={snapshot.config} hurry={queue.length > 0} onscore={release} ondone={done} />
         {/key}
       {/if}
     {/key}

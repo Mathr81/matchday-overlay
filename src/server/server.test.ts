@@ -223,6 +223,10 @@ describe('MatchStore', () => {
     store.execute(cmd({ type: 'edit_event', target: 'g1', patch: { team: 'away' } }));
     expect(store.match.score).toEqual({ home: 0, away: 1 });
     expect(store.execute(cmd({ type: 'edit_event', target: 'nope', patch: { team: 'away' } })).ok).toBe(false);
+    // Valeurs absurdes refusées : elles finiraient affichées à l'antenne ou mal comptées.
+    for (const patch of [{ kind: 'header' }, { color: 'blue' }, { minute: '' }, { minute: { x: 1 } }, { scorer: 9 }]) {
+      expect(store.execute(cmd({ type: 'edit_event', target: 'g1', patch: patch as never })).ok).toBe(false);
+    }
   });
 
   it('adds a silent goal without any animation cue', () => {
