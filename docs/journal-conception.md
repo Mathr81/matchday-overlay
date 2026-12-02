@@ -335,3 +335,17 @@ Compris comme tous les éléments de Tigre, puisque c'est le thème retenu. Rég
 - **Remplacements** : blason dans l'en-tête.
 
 Planche : `docs/maquettes/10-tigre-ecrans.jpg`. Laissés tels quels : le score, les bandeaux libres et la victoire, déjà repris.
+
+### Composition avec une trentaine d'élèves (2 décembre)
+
+Remarque de l'utilisateur : « y'a énormément d'élèves qui veulent faire foot, je crois qu'ils sont 30 sur le groupe whatsapp ».
+
+Essai avec 30 élèves (11 titulaires, 19 remplaçants, quelques noms longs) sur une copie des données : en 16:9 les remplaçants sortaient par le bas de l'écran et passaient sur la plaque de l'équipe ; en 9:16 ils glissaient hors du bord gauche et dans la zone de l'interface TikTok.
+
+- Jusqu'à 7 remplaçants : rien ne change (une ligne par joueur, en pente).
+- Au-delà : les remplaçants deviennent des étiquettes inclinées qui vont à la ligne, plus petites au-delà de 20. En vertical, elles prennent toute la largeur et restent au-dessus de la zone TikTok.
+- Plus de 11 titulaires : les lignes se resserrent pour tenir dans l'écran.
+- La plaque de l'équipe (16:9) descend sous les étiquettes quand il y a de la place, et disparaît au-delà de 20 remplaçants.
+- Le contrôle sur téléphone tient déjà : la liste des joueurs défile, les joueurs sur le terrain en premier. L'admin accepte jusqu'à 40 joueurs par équipe.
+
+Vérifié par captures avec 30 élèves dans les deux formats (planches `11-tigre-compo-30*.jpg`). Le cas habituel (16 joueurs) passe par le même chemin qu'avant (contrôlé dans le code, pas recapturé).

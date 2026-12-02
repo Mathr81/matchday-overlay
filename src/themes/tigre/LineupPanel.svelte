@@ -15,6 +15,13 @@
   const tall = getContext<boolean>('tall') ?? false;
   const drift = tall ? 13.75 : 15.5;
   const benchDrift = tall ? 11.25 : 13;
+  // Effectifs nombreux (une trentaine d'élèves) : au-delà de 7 remplaçants, ils passent en étiquettes qui vont à la ligne,
+  // et au-delà de 11 titulaires les lignes se resserrent pour tenir dans l'écran.
+  const flow = $derived(bench.length > 7);
+  const squeeze = $derived(Math.min(1, 11 / Math.max(starters.length, 1)));
+  const chipSize = $derived(bench.length > 20 ? (tall ? 21 : 19) : tall ? 24 : 22);
+  // La plaque de l'équipe reste tant qu'elle ne gêne pas : plus bas sous les étiquettes, absente au-delà de 20 remplaçants.
+  const hero = $derived(!tall && bench.length <= 20);
   let root: HTMLDivElement;
   let tl: gsap.core.Timeline | undefined;
 
@@ -30,8 +37,8 @@
       .fromTo(q('.heading b'), { '--wd': 50 }, { '--wd': 100, duration: 1, ease: OUT }, 0.3)
       .fromTo(q('.starters .row'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.045 }, 0.45)
       .fromTo(q('.starters .row > *'), { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: OUT, stagger: 0.0225 }, 0.55)
-      .fromTo(q('.label, .bench .row'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT, stagger: 0.045 }, 0.8)
-      .fromTo(q('.label > *, .bench .row > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.02 }, 0.9)
+      .fromTo(q('.label, .bench .row, .chip'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT, stagger: { amount: Math.min(0.6, bench.length * 0.045) } }, 0.8)
+      .fromTo(q('.label > *, .bench .row > *, .chip > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: { amount: Math.min(0.7, bench.length * 0.04) } }, 0.9)
       // Plaque de l'équipe en bas à droite : elle glisse depuis le bord, le blason tombe dedans avec son anneau.
       .fromTo(q('.hero'), { '--p': 0, x: 260 }, { '--p': 1, x: 0, duration: 0.8, ease: OUT }, 0.35)
       .fromTo(q('.hero .big'), { scale: 2.4, rotation: -24, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.6)' }, 0.62)
@@ -53,26 +60,37 @@
   <Backdrop {config} />
   <div class="tile para"><div class="crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></div></div>
   <div class="heading para hatch"><span>Composition</span><b>{team.name}</b><i class="glint"></i></div>
-  {#if !tall}
-    <div class="hero para hatch">
+  {#if hero}
+    <div class="hero para hatch" class:low={flow}>
       <i class="glint"></i>
       <div class="ring"></div>
       <div class="big crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></div>
     </div>
   {/if}
 
-  <div class="starters">
+  <div class="starters" style:--fit={squeeze}>
     {#each starters as p, i (p.id)}
-      <div class="row para hatch" style:margin-left="{-i * drift}px"><span class="num">{p.number}</span><span>{p.name}</span></div>
+      <div class="row para hatch" style:margin-left="{-i * drift * squeeze}px"><span class="num">{p.number}</span><span>{p.name}</span></div>
     {/each}
   </div>
 
   {#if bench.length}
-    <div class="bench" style:left={tall ? `${266 - starters.length * drift}px` : undefined} style:top={tall ? `calc(var(--safe-top) + ${174 + starters.length * 55}px)` : undefined}>
+    <div
+      class="bench"
+      class:flow
+      style:left={tall ? (flow ? '60px' : `${266 - starters.length * drift * squeeze}px`) : undefined}
+      style:top={tall ? `calc(var(--safe-top) + ${174 + starters.length * 55 * squeeze}px)` : undefined}
+    >
       <div class="label para"><span>Remplaçants</span></div>
-      {#each bench as p, i (p.id)}
-        <div class="row para" style:margin-left="{-(i + 1) * benchDrift}px"><span class="num">{p.number}</span><span>{p.name}</span></div>
-      {/each}
+      {#if flow}
+        <div class="chips" style:font-size="{chipSize}px">
+          {#each bench as p (p.id)}<div class="chip para"><span class="num">{p.number}</span><span>{p.name}</span></div>{/each}
+        </div>
+      {:else}
+        {#each bench as p, i (p.id)}
+          <div class="row para" style:margin-left="{-(i + 1) * benchDrift}px"><span class="num">{p.number}</span><span>{p.name}</span></div>
+        {/each}
+      {/if}
     </div>
   {/if}
 </div>
@@ -129,6 +147,15 @@
     display: grid;
     place-items: center;
   }
+  .hero.low {
+    top: 790px;
+    height: 250px;
+    --s: 62px;
+  }
+  .hero.low .big {
+    width: 190px;
+    height: 190px;
+  }
   .hero .big {
     width: 270px;
     height: 270px;
@@ -137,6 +164,10 @@
   .hero .big.chip {
     width: 250px;
     height: 250px;
+  }
+  .hero.low .big.chip {
+    width: 180px;
+    height: 180px;
   }
   .hero .ring {
     position: absolute;
@@ -161,14 +192,14 @@
     white-space: nowrap;
   }
   .starters .row {
-    height: 56px;
-    --s: 14px;
+    height: calc(56px * var(--fit));
+    --s: calc(14px * var(--fit));
     min-width: 640px;
-    margin-bottom: 6px;
+    margin-bottom: calc(6px * var(--fit));
     padding: 0 60px 0 34px;
     gap: 22px;
     background-color: rgba(10, 10, 10, 0.96);
-    font-size: 33px;
+    font-size: calc(33px * var(--fit));
     --wd: 92;
   }
   .starters .num {
@@ -215,6 +246,32 @@
     text-align: right;
     opacity: 0.55;
   }
+  /* Banc nombreux : étiquettes inclinées qui vont à la ligne. */
+  .bench.flow {
+    left: 1130px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 2px;
+    width: 720px;
+  }
+  .chip {
+    height: 1.85em;
+    --s: 0.46em;
+    padding: 0 0.95em 0 0.85em;
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    background: var(--w);
+    color: var(--k);
+    font-weight: 800;
+    --wd: 84;
+    white-space: nowrap;
+  }
+  .chip .num {
+    width: auto;
+  }
 
   :global(.tall) .tile {
     left: 60px;
@@ -242,12 +299,15 @@
     top: calc(var(--safe-top) + 160px);
   }
   :global(.tall) .starters .row {
-    height: 50px;
-    --s: 12.5px;
+    height: calc(50px * var(--fit));
+    --s: calc(12.5px * var(--fit));
     min-width: 620px;
-    margin-bottom: 5px;
+    margin-bottom: calc(5px * var(--fit));
     padding: 0 50px 0 30px;
-    font-size: 30px;
+    font-size: calc(30px * var(--fit));
+  }
+  :global(.tall) .chips {
+    width: 960px;
   }
   :global(.tall) .bench .row {
     height: 40px;
