@@ -26,8 +26,8 @@
     <Strap
       word="But"
       {team}
-      kicker={cue.minute}
-      line={team.name}
+      kicker="{cue.minute} · {team.name}"
+      line="{label('home')} {cue.score.home} – {cue.score.away} {label('away')}"
       onexit={() => {
         onscore();
         banner = true;

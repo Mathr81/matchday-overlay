@@ -200,7 +200,9 @@ export class MatchStore {
         const scorerTeam = kind === 'own' ? other(cmd.team) : cmd.team;
         return record(
           { type: 'goal', team: cmd.team, kind, scorer: cmd.scorer, assist: cmd.assist },
-          cmd.silent ? undefined : { type: 'goal', team: cmd.team, kind, scorer: player(scorerTeam, cmd.scorer), assist: player(cmd.team, cmd.assist) },
+          cmd.silent
+            ? undefined
+            : { type: 'goal', team: cmd.team, kind, scorer: player(scorerTeam, cmd.scorer), assist: player(cmd.team, cmd.assist), score: { ...before.score, [cmd.team]: before.score[cmd.team] + 1 } },
         );
       }
       case 'disallow_goal': {

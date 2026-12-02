@@ -5,8 +5,9 @@
   import { confetti, fit, letters, onLight, POP, softFrom, softTo, SPRING } from './motion';
   import './clair.css';
 
-  // Fête au centre de l'écran : un grand disque à la couleur de l'équipe gonfle, le logo rebondit dedans,
-  // le mot arrive lettre par lettre dans une pastille blanche et des confettis partent en éventail.
+  // Fête au centre de l'écran : des rayons de soleil s'ouvrent et tournent, un grand disque à la couleur de l'équipe
+  // gonfle, le logo rebondit dedans, les lettres du mot s'écrasent et rebondissent dans une pastille blanche,
+  // et des confettis de papier partent en éventail puis retombent en papillonnant.
   let {
     word,
     team,
@@ -40,16 +41,20 @@
       .set(root, { autoAlpha: 1 })
       .set(q('.word, .line, .note'), { xPercent: -50 })
       .fromTo(q('.veil'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
+      .fromTo(q('.rays'), { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.9, ease: 'expo.out' }, 0.05)
+      .fromTo(q('.rays'), { rotation: -20 }, { rotation: 40, duration: hold + 0.6, ease: 'none' }, 0.05)
       .fromTo(q('.ball'), { scale: 0 }, { scale: 1, duration: 1, ease: SPRING }, 0)
       .fromTo(q('.ripple'), { scale: 0.5, opacity: 0.85 }, { scale: 2.5, opacity: 0, duration: 1.1, ease: 'power2.out', stagger: 0.18 }, 0.05)
       .fromTo(q('.ball img'), { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(2.2)' }, 0.18)
       .fromTo(q('.word'), { scale: 0 }, { scale: 1, duration: 0.55, ease: POP }, 0.28)
+      // Lettres en gélatine : écrasées en arrivant, elles rebondissent jusqu'à leur forme.
       .fromTo(
         q('.ch'),
-        { y: 70, scale: 0.2, rotation: (i: number) => (i % 2 ? 24 : -24), opacity: 0 },
-        { y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.9, ease: SPRING, stagger: 0.05 },
+        { y: 90, scaleX: 1.6, scaleY: 0.3, rotation: (i: number) => (i % 2 ? 14 : -14), opacity: 0, transformOrigin: '50% 100%' },
+        { y: 0, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1, duration: 1.05, ease: 'elastic.out(1.15, 0.42)', stagger: 0.06 },
         0.36,
       )
+      .to(q('.ch'), { keyframes: [{ y: -14, scaleY: 1.12, scaleX: 0.92 }, { y: 0, scaleY: 1, scaleX: 1 }], duration: 0.5, ease: 'sine.inOut', stagger: 0.07 }, 1.45)
       .fromTo(q('.line'), { scale: 0.5, y: -24, opacity: 0 }, { scale: 1, y: 0, opacity: 1, duration: 0.5, ease: POP }, 0.62)
       .fromTo(q('.note'), softFrom, softTo, 0.8)
       .to(q('.ball'), { y: -10, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: Math.max(1, Math.round((hold - 1) / 0.9)) }, 1);
@@ -60,19 +65,20 @@
       .to(q('.word'), { scale: 0, duration: 0.3, ease: 'back.in(1.8)' }, hold + 0.05)
       .to(q('.ball'), { scale: 0, duration: 0.4, ease: 'back.in(1.6)' }, hold + 0.12)
       .call(() => onexit?.(), [], hold + 0.3)
-      .to(q('.veil'), { opacity: 0, duration: 0.4 }, hold + 0.2)
+      .to(q('.veil, .rays'), { opacity: 0, duration: 0.4 }, hold + 0.2)
       .set(root, { autoAlpha: 0 }, hold + 0.7);
     return () => tl.kill();
   });
 </script>
 
-<div class="clair burst" bind:this={root} style:--c={team.color} style:--ws="{fit(word, tall ? 150 : 180, tall ? 1250 : 2400)}px">
+<div class="clair burst" bind:this={root} style:--c={team.color} style:--ws="{fit(word, tall ? 160 : 200, tall ? 1250 : 2400)}px">
   <div class="veil"></div>
   <div class="center">
+    <i class="rays"></i>
     <i class="ripple"></i><i class="ripple"></i>
     <div class="ball" class:light={team.logoOnLight}><img src={team.logo} alt="" /></div>
     <div class="cfs">
-      {#each Array(bursts * 32) as _, i (i)}<i class="cf" class:long={i % 3 === 0} style:background={palette[i % palette.length]} style:width="{10 + (i % 4) * 4}px"></i>{/each}
+      {#each Array(bursts * 48) as _, i (i)}<i class="cf" class:long={i % 3 === 0} style:background={palette[i % palette.length]} style:width="{10 + (i % 4) * 4}px"></i>{/each}
     </div>
     <div class="word">{#each letters(word) as c, i (i)}<span class="ch">{c}</span>{/each}</div>
     <div class="line cap">{line}</div>
@@ -104,11 +110,23 @@
   .ball,
   .ripple {
     position: absolute;
-    left: -210px;
-    top: -210px;
-    width: 420px;
-    height: 420px;
+    left: -230px;
+    top: -230px;
+    width: 460px;
+    height: 460px;
     border-radius: 50%;
+  }
+  /* Rayons de soleil derrière le disque, fondus vers l'extérieur. */
+  .rays {
+    position: absolute;
+    left: -1200px;
+    top: -1200px;
+    width: 2400px;
+    height: 2400px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255, 255, 255, 0.3) 0 5deg, transparent 5deg 15deg);
+    mask-image: radial-gradient(closest-side, #000 18%, transparent 72%);
+    opacity: 0;
   }
   .ball {
     display: grid;
@@ -131,7 +149,7 @@
   .word {
     position: absolute;
     left: 0;
-    top: 96px;
+    top: 110px;
     height: 1.18em;
     padding: 0 0.34em;
     display: flex;
@@ -149,7 +167,7 @@
   .line {
     position: absolute;
     left: 0;
-    top: calc(96px + var(--ws) * 1.18 - 14px);
+    top: calc(110px + var(--ws) * 1.18 - 14px);
     height: 58px;
     padding: 0 30px;
     font-size: 30px;
@@ -158,7 +176,7 @@
   .note {
     position: absolute;
     left: 0;
-    top: calc(96px + var(--ws) * 1.18 + 58px);
+    top: calc(110px + var(--ws) * 1.18 + 58px);
     height: 40px;
     padding: 0 22px;
     display: flex;

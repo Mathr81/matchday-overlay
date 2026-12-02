@@ -3,7 +3,7 @@
   import { getContext, onMount } from 'svelte';
   import type { Banner } from '../../shared/types';
   import { qrPath } from '../util';
-  import { fit, letters, OUT } from './motion';
+  import { fit, glint, letters, OUT } from './motion';
   import './tigre.css';
 
   // Bandeau libre : reste affiché tant qu'on ne le retire pas. Avec un lien, un QR code est posé à gauche.
@@ -26,7 +26,8 @@
       .fromTo(q('.main'), { '--wd': 60 }, { '--wd': 92, duration: 1, ease: OUT }, 0.25)
       .fromTo(q('.claws i'), { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: 'back.out(2.4)', stagger: 0.07 }, 0.5)
       .fromTo(q('.sub'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT }, 0.45)
-      .fromTo(q('.sub > *'), { x: -22, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35 }, 0.6);
+      .fromTo(q('.sub > *'), { x: -22, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35 }, 0.6)
+      .add(glint(q('.glint')), 0.75);
     return () => tl?.kill();
   });
 
@@ -55,7 +56,7 @@
   {/if}
   <div>
     <div class="r1">
-      <div class="main para hatch">{#each letters(banner.title) as c, i (i)}<span class="ch"><span>{c}</span></span>{/each}</div>
+      <div class="main para hatch">{#each letters(banner.title) as c, i (i)}<span class="ch"><span>{c}</span></span>{/each}<i class="glint"></i></div>
       <div class="claws"><i></i><i></i><i></i></div>
     </div>
     {#if banner.subtitle}<div class="sub para"><span>{banner.subtitle}</span></div>{/if}
@@ -87,6 +88,7 @@
     width: max-content;
   }
   .main {
+    position: relative;
     height: 96px;
     --s: 24px;
     background-color: var(--k);

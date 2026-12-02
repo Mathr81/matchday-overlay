@@ -3,6 +3,7 @@
   import { getContext, onMount } from 'svelte';
   import { formatClock, periodLabel } from '../../shared/clock';
   import type { Config, MatchState } from '../../shared/types';
+  import { glint } from './motion';
   import RollNumber from './RollNumber.svelte';
   import './tigre.css';
 
@@ -16,7 +17,7 @@
   let penTag: HTMLDivElement;
   let timeline: gsap.core.Timeline | null = null;
   let shown = false;
-  let lastTotal: number | null = null;
+  let last: { home: number; away: number } | null = null;
   let clockText = $state('00:00');
   // Garde la dernière valeur pendant que l'étiquette se referme.
   let addedText = $state(0);
@@ -44,10 +45,11 @@
       .set(root, { autoAlpha: 1 })
       .set(q('.seg, .t-per'), { '--q': 0 })
       .fromTo(q('.seg'), { '--p': 0 }, { '--p': 1, duration: 0.6, ease: OUT, stagger: 0.07 }, 0)
-      .fromTo(q('.seg > *'), { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: OUT, stagger: 0.035 }, 0.16)
+      .fromTo(q('.seg > span, .seg > .slash'), { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: OUT, stagger: 0.035 }, 0.16)
       .fromTo(q('.s-home .logo'), { rotation: -40, scale: 0.2 }, { rotation: 0, scale: 1, duration: 0.6, ease: 'back.out(2.2)' }, 0.2)
       .fromTo(q('.t-per'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT }, 0.55)
-      .fromTo(q('.t-per > *'), { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3 }, 0.68);
+      .fromTo(q('.t-per > *'), { x: -14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3 }, 0.68)
+      .add(glint(q('.row .glint'), 0.9), 0.62);
   }
 
   function exit() {
@@ -55,7 +57,7 @@
     return gsap
       .timeline()
       .to(q('.t-per'), { '--q': 1, duration: 0.3, ease: 'power3.in' }, 0)
-      .to(q('.seg > *'), { y: -40, opacity: 0, duration: 0.25, ease: 'power3.in', stagger: 0.02 }, 0)
+      .to(q('.seg > span, .seg > .slash'), { y: -40, opacity: 0, duration: 0.25, ease: 'power3.in', stagger: 0.02 }, 0)
       .to(q('.seg'), { '--q': 1, duration: 0.45, ease: 'expo.inOut', stagger: 0.05 }, 0.1)
       .set(root, { autoAlpha: 0 });
   }
@@ -83,34 +85,47 @@
     if (penTag) gsap.to(penTag, { '--p': open ? 1 : 0, duration: 0.45, ease: open ? OUT : 'power3.in', delay: open ? 0.3 : 0 });
   });
 
-  // Changement de score : éclat orange sur le bloc et petit sursaut de l'ensemble.
+  // But : la case de l'équipe s'illumine et un reflet la traverse, le bloc du score passe à l'orange, le chiffre rebondit.
   $effect(() => {
-    const total = match.score.home + match.score.away;
-    if (lastTotal !== null && total !== lastTotal && root && shown) {
+    const now = { home: match.score.home, away: match.score.away };
+    if (last && root && shown) {
       const q = gsap.utils.selector(root);
-      gsap.fromTo(q('.s-score'), { backgroundColor: '#EF5407' }, { backgroundColor: '#0A0A0A', duration: 0.7, ease: 'power2.out', delay: 0.3 });
-      gsap.fromTo(root, { scale: 1 }, { scale: 1.07, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1, delay: 0.25 });
+      for (const team of ['home', 'away'] as const) {
+        if (now[team] <= last[team]) continue;
+        gsap
+          .timeline({ delay: 0.2 })
+          .fromTo(q(`.s-${team} .flare`), { opacity: 0.85 }, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 0)
+          .add(glint(q(`.s-${team} .glint, .s-score .glint`), 0.7), 0.05)
+          .fromTo(q('.s-score'), { backgroundColor: '#EF5407' }, { backgroundColor: '#0A0A0A', duration: 0.9, ease: 'power2.in' }, 0)
+          .fromTo(q(`.s-score .n-${team}`), { scale: 1.35 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.45)' }, 0.45)
+          .fromTo(root, { x: 0 }, { keyframes: [{ x: 5 }, { x: -4 }, { x: 2 }, { x: 0 }], duration: 0.24, ease: 'none' }, 0.2);
+      }
     }
-    lastTotal = total;
+    last = now;
   });
 </script>
 
 <div class="tigre bug" bind:this={root} style:--home={home.color} style:--away={away.color}>
   <div class="row">
     <div class="seg para s-home">
+      <i class="flare"></i>
       <span class="logo" class:chip={home.logoOnLight}><img src={home.logo} alt="" /></span>
       <span>{home.code}</span>
+      <i class="glint"></i>
     </div>
     <div class="seg para hatch s-score">
-      <RollNumber value={match.score.home} />
+      <span class="n-home"><RollNumber value={match.score.home} /></span>
       <i class="slash"></i>
-      <RollNumber value={match.score.away} />
+      <span class="n-away"><RollNumber value={match.score.away} /></span>
+      <i class="glint"></i>
     </div>
     <div class="seg para s-away">
+      <i class="flare"></i>
       <span>{away.code}</span>
       <span class="logo" class:chip={away.logoOnLight}><img src={away.logo} alt="" /></span>
+      <i class="glint"></i>
     </div>
-    {#if !tall}<div class="seg para s-clock"><span>{clockText}</span></div>{/if}
+    {#if !tall}<div class="seg para s-clock"><span>{clockText}</span><i class="glint"></i></div>{/if}
   </div>
   <div class="sub">
     {#if tall}<div class="seg para s-clock"><span>{clockText}</span></div>{/if}
@@ -144,8 +159,22 @@
     font-weight: 800;
     --wd: 80;
   }
+  .seg {
+    position: relative;
+  }
   .s-home {
     background: var(--home);
+  }
+  /* Éclat blanc sur la case de l'équipe qui marque. */
+  .flare {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+  }
+  .n-home,
+  .n-away {
+    display: block;
   }
   .s-away {
     background: var(--away);

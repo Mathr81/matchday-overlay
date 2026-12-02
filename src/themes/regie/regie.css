@@ -13,10 +13,14 @@
   --alert: #ff4548;
   font-family: 'Archivo Variable', sans-serif;
   font-weight: 700;
-  font-variation-settings: 'wdth' var(--wd, 82);
   text-transform: uppercase;
   line-height: 1;
   color: var(--tx);
+}
+/* Posé sur chaque élément : sinon la largeur serait calculée une fois sur la racine et un --wd plus bas ne changerait rien. */
+.regie,
+.regie * {
+  font-variation-settings: 'wdth' var(--wd, 82);
 }
 
 /* Trait de construction : il se trace, puis la surface se déplie à partir de lui. */

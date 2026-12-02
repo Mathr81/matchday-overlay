@@ -2,7 +2,7 @@
   import gsap from 'gsap';
   import { getContext, onMount } from 'svelte';
   import type { PlayerRef, TeamConfig } from '../../shared/types';
-  import { fit, inkOn, letters, OUT } from './motion';
+  import { fit, glint, inkOn, letters, OUT } from './motion';
   import './tigre.css';
 
   // Le sortant arrive d'abord, puis l'entrant prend la grande ligne pendant que le sortant est barré.
@@ -44,6 +44,7 @@
       .fromTo(inChars, { yPercent: 115 }, { yPercent: 0, duration: 0.55, ease: OUT, stagger: 0.026 }, 0.95)
       .fromTo(q('.in .name'), { '--wd': 55 }, { '--wd': (playerIn?.name.length ?? 0) > 16 ? 78 : 100, duration: 1, ease: OUT }, 0.95)
       .fromTo(q('.strike'), { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: 'power3.inOut' }, 1.25)
+      .add(glint(q('.in .glint')), 1.35)
       .to(q('.out .name, .out .num'), { opacity: 0.4, duration: 0.4 }, 1.3)
       .to(q('.out .arrow'), { y: 6, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 1.2)
       .to(q('.in .arrow'), { y: -7, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 1.4)
@@ -66,6 +67,7 @@
     <div class="row in para">
       <i class="arrow up"></i><span class="num">{playerIn.number}</span>
       <span class="name">{#each letters(playerIn.name) as c, i (i)}<span class="ch"><span>{c}</span></span>{/each}</span>
+      <i class="glint"></i>
     </div>
   {/if}
   {#if playerOut}
@@ -108,6 +110,7 @@
   }
   /* Chaque ligne est décalée vers la gauche pour suivre l'inclinaison de celle du dessus. */
   .in {
+    position: relative;
     height: 96px;
     --s: 24px;
     background: var(--w);

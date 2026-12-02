@@ -8,10 +8,14 @@
   font-family: 'Anybody Variable', sans-serif;
   font-style: italic;
   font-weight: 900;
-  font-variation-settings: 'wdth' var(--wd, 90);
   text-transform: uppercase;
   line-height: 1;
   color: var(--w);
+}
+/* Posé sur chaque élément : sinon la largeur serait calculée une fois sur la racine et un --wd plus bas ne changerait rien. */
+.tigre,
+.tigre * {
+  font-variation-settings: 'wdth' var(--wd, 90);
 }
 
 /* Parallélogramme révélable : --p ouvre par la droite, --q ferme par la gauche.
@@ -27,6 +31,18 @@
 
 .tigre .hatch {
   background-image: repeating-linear-gradient(104deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 13px);
+}
+
+/* Reflet : une lame de lumière inclinée qui traverse la plaque (voir glint dans motion.ts). */
+.tigre .glint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 110px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34) 45%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.34) 55%, transparent);
+  transform: translateX(-200px) skewX(-14deg);
+  pointer-events: none;
 }
 
 /* Lettre masquée : son contenu monte ou descend derrière le cache. */

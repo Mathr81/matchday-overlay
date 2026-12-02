@@ -100,9 +100,9 @@ export function buildScene(id: SceneId, config: Config): Scene {
 
   const base = { id: `cue${now}`, minute: "63'" };
   const cues: Partial<Record<SceneId, Cue>> = {
-    goal: { ...base, team: 'home', type: 'goal', kind: 'normal', scorer: ref('home', 9), assist: ref('home', 6) },
-    'goal-penalty': { ...base, team: 'away', type: 'goal', kind: 'penalty', scorer: ref('away', 8), assist: null },
-    'goal-own': { ...base, team: 'home', type: 'goal', kind: 'own', scorer: ref('away', 2), assist: null },
+    goal: { ...base, team: 'home', type: 'goal', kind: 'normal', scorer: ref('home', 9), assist: ref('home', 6), score: match.score },
+    'goal-penalty': { ...base, team: 'away', type: 'goal', kind: 'penalty', scorer: ref('away', 8), assist: null, score: match.score },
+    'goal-own': { ...base, team: 'home', type: 'goal', kind: 'own', scorer: ref('away', 2), assist: null, score: match.score },
     disallowed: { ...base, team: 'home', type: 'goal_disallowed', scorer: ref('home', 9) },
     penalty: { ...base, team: 'away', type: 'penalty' },
     'penalty-missed': { ...base, team: 'away', type: 'penalty_missed', player: ref('away', 8) },

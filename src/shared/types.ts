@@ -225,7 +225,8 @@ export interface PlayerRef {
 
 /** Signal d'animation : joué une fois par les overlays connectés, jamais rejoué après coup. */
 export type Cue = { id: string; team: TeamId; minute: string } & (
-  | { type: 'goal'; kind: GoalKind; scorer: PlayerRef | null; assist: PlayerRef | null }
+  /** `score` : le score juste après ce but. */
+  | { type: 'goal'; kind: GoalKind; scorer: PlayerRef | null; assist: PlayerRef | null; score: Record<TeamId, number> }
   | { type: 'goal_disallowed'; scorer: PlayerRef | null }
   | { type: 'penalty' }
   | { type: 'penalty_missed'; player: PlayerRef | null }

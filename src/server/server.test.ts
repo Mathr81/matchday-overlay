@@ -188,7 +188,7 @@ describe('MatchStore', () => {
     store.execute(cmd({ type: 'set_clock', seconds: 21 * 60 + 30 }));
     expect(store.execute(cmd({ type: 'set_clock', seconds: -5 })).ok).toBe(false);
     store.execute(cmd({ type: 'goal', team: 'home', scorer: 'h9', assist: 'h10' }, 'g1'));
-    expect(last).toMatchObject({ type: 'goal', minute: "22'", scorer: { number: 9, name: 'Hugo Lambert' }, assist: { number: 10 } });
+    expect(last).toMatchObject({ type: 'goal', minute: "22'", scorer: { number: 9, name: 'Hugo Lambert' }, assist: { number: 10 }, score: { home: 1, away: 0 } });
     store.execute(cmd({ type: 'disallow_goal', target: 'g1' }));
     expect(store.match.score.home).toBe(0);
     expect(last).toMatchObject({ type: 'goal_disallowed', team: 'home', minute: "22'", scorer: { number: 9 } });

@@ -1,7 +1,7 @@
 <script lang="ts">
   import gsap from 'gsap';
   import { getContext, onMount } from 'svelte';
-  import { fit, inkOn, letters, OUT } from './motion';
+  import { fit, glint, inkOn, letters, OUT } from './motion';
   import './tigre.css';
 
   // Bandeau bas gauche : étiquette de couleur, nom qui s'étire, griffes, ligne de détail.
@@ -49,6 +49,7 @@
       .fromTo(q('.claws i'), { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: 'back.out(2.4)', stagger: 0.07 }, 0.5)
       .fromTo(q('.meta'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT }, 0.5)
       .fromTo(q('.meta > *'), { x: -22, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.08 }, 0.64)
+      .add(glint(q('.glint')), 0.7)
       .addLabel('out', hold)
       .to(chars, { yPercent: -115, duration: 0.3, ease: 'power3.in', stagger: 0.01 }, 'out')
       .to(q('.claws i'), { scaleY: 0, duration: 0.2, ease: 'power2.in', stagger: -0.04 }, 'out')
@@ -73,6 +74,7 @@
       <div class="main para hatch">
         {#if number !== null}<span class="num">{number}</span>{/if}
         <span class="name">{#each letters(name) as c, i (i)}<span class="ch"><span>{c}</span></span>{/each}</span>
+        <i class="glint"></i>
       </div>
       <div class="claws"><i></i><i></i><i></i></div>
     </div>
@@ -118,6 +120,7 @@
     opacity: 0.8;
   }
   .main {
+    position: relative;
     height: 112px;
     --s: 28px;
     background-color: var(--k);

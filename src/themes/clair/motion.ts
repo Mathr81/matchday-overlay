@@ -31,6 +31,7 @@ export function confetti(tl: gsap.core.Timeline, pieces: Element[], at: number, 
     const y = Math.sin(angle) * far;
     const spin = (i % 2 ? 1 : -1) * (180 + (i % 5) * 90);
     tl.fromTo(piece, { x: 0, y: 0, scale: 0, opacity: 1, rotation: 0 }, { x, y, scale: 1, rotation: spin, duration: 0.7, ease: 'power3.out', immediateRender: false }, at + (i % 6) * 0.015)
-      .to(piece, { y: y + 380, x: x * 1.12, rotation: spin * 2, opacity: 0, duration: 1.1, ease: 'power1.in' }, at + 0.6 + (i % 6) * 0.015);
+      // En retombant, le papier bascule sur lui-même (rotationX) : il papillonne au lieu de glisser.
+      .to(piece, { y: y + 420, x: x * 1.12 + (i % 2 ? 40 : -40), rotation: spin * 2, rotationX: (i % 2 ? 1 : -1) * (540 + (i % 4) * 180), opacity: 0, duration: 1.4, ease: 'power1.in' }, at + 0.6 + (i % 6) * 0.015);
   });
 }

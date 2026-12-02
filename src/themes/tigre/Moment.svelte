@@ -48,12 +48,11 @@
     word="Victoire"
     {team}
     marquee={cue.shootout ? `${final} · ${cue.shootout.home} – ${cue.shootout.away} aux tirs au but` : final}
-    fontSize={300}
-    width={70}
-    x={320}
-    crestX={1640}
-    tallFit={{ fontSize: 185, width: 62, x: 310, crestX: 1040 }}
-    hold={3.6}
+    fontSize={250}
+    width={110}
+    tallFontSize={190}
+    full={1.9}
+    hold={4}
     {ondone}
   />
 {:else if cue.type === 'substitution'}

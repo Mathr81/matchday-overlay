@@ -2,7 +2,7 @@
   import gsap from 'gsap';
   import { getContext, onMount } from 'svelte';
   import type { PlayerRef, TeamConfig } from '../../shared/types';
-  import { ALERT, fit, letters, OUT } from './motion';
+  import { ALERT, fit, glint, letters, OUT } from './motion';
   import './tigre.css';
 
   // Le carton tombe en tournant. Deuxième jaune : il se pose sur le premier, puis les deux se retournent en rouge.
@@ -43,7 +43,8 @@
       .fromTo(chars, { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: OUT, stagger: 0.024 }, 0.52)
       .fromTo(q('.who'), { '--wd': 55 }, { '--wd': name.length > 16 ? 76 : 96, duration: 0.9, ease: OUT }, 0.52)
       .fromTo(q('.team'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT }, 0.7)
-      .fromTo(q('.team > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.07 }, 0.82);
+      .fromTo(q('.team > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.07 }, 0.82)
+      .add(glint(q('.slab .glint')), 0.85);
 
     if (second) {
       tl.fromTo(q('.c2'), { y: -520, x: 200, rotationY: 540, rotation: 60, opacity: 0 }, { y: -8, x: 34, rotationY: 0, rotation: 7, opacity: 1, duration: 0.7, ease: 'back.out(1.3)' }, 1)
@@ -87,6 +88,7 @@
         {#if player}<span class="num">{player.number}</span>{/if}
         <span class="name">{#each letters(name) as c, i (i)}<span class="ch"><span>{c}</span></span>{/each}</span>
       </div>
+      <i class="glint"></i>
     </div>
     <div class="team para"><span>{team.name}</span><span class="min">{minute}</span></div>
   </div>
