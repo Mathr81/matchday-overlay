@@ -35,6 +35,7 @@
       .set(root, { autoAlpha: 1 })
       .fromTo(q('.head'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT }, 0)
       .fromTo(q('.head > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.07 }, 0.12)
+      .fromTo(q('.head .crest'), { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.5, ease: 'back.out(2.2)' }, 0.15)
       .fromTo(q('.out'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT }, 0.2)
       .fromTo(q('.out > *'), { opacity: 0 }, { opacity: 1, duration: 0.25, stagger: 0.05 }, 0.3)
       .fromTo(outChars, { yPercent: 115 }, { yPercent: 0, duration: 0.45, ease: OUT, stagger: 0.02 }, 0.32)
@@ -62,7 +63,7 @@
 </script>
 
 <div class="tigre mo sub-mo" bind:this={root} style:--team={team.color} style:--ink={inkOn(team.color)} style:--fs="{tall ? fit(playerIn?.name ?? '', 60, 950) : 60}px">
-  <div class="head para"><span>Remplacement · {team.name}</span><span class="min">{minute}</span></div>
+  <div class="head para"><span class="crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></span><span>Remplacement · {team.name}</span><span class="min">{minute}</span></div>
   {#if playerIn}
     <div class="row in para">
       <i class="arrow up"></i><span class="num">{playerIn.number}</span>
@@ -98,6 +99,10 @@
     font-weight: 800;
     letter-spacing: 0.13em;
     --wd: 88;
+  }
+  .head .crest {
+    width: 28px;
+    height: 28px;
   }
   .min {
     opacity: 0.7;

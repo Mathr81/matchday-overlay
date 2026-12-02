@@ -322,3 +322,16 @@ Rayons de soleil qui s'ouvrent et tournent derrière le disque, lettres en géla
 Laissés tels quels après revue : le score (déjà retravaillé), les stats en direct, la séance de tirs au but, l'écran d'attente. Planche d'ensemble : `09-tigre-panneaux.jpg`.
 
 Vérifié : 51 tests, types sans erreur ; chaque changement filmé image par image en 16:9, l'avant-match et le bandeau aussi en 9:16. Pas vérifié : dans vMix.
+
+### « Améliore tous les écrans » (2 décembre)
+
+Compris comme tous les éléments de Tigre, puisque c'est le thème retenu. Régie, Clair et les pages de contrôle et d'admin n'ont pas été touchés.
+
+- **Compositions** : la moitié droite était vide. Une grande plaque à la couleur de l'équipe, coupée par le bord de l'écran, entre en glissant ; le blason tombe dedans avec un anneau puis flotte doucement. Reflet sur le titre et sur la plaque. Fond commun des panneaux.
+- **Écran d'attente** : il reçoit le fond commun (lueurs des équipes, nom de l'événement en contour) derrière sa bande défilante.
+- **Stats en direct** : les barres se tracent depuis le centre à l'ouverture.
+- **Tirs au but** : à chaque tir, la ligne de l'équipe s'allume en vert (marqué) ou en rouge (raté) et un reflet la traverse ; un tir raté la secoue. Vérifié sur la vraie page d'overlay avec une séance jouée sur le serveur de test : rouge sur la ligne qui rate, vert sur celle qui marque, puis extinction, aucune erreur.
+- **Cartons** : grand numéro en contour derrière le nom, blason dans l'étiquette de l'équipe.
+- **Remplacements** : blason dans l'en-tête.
+
+Planche : `docs/maquettes/10-tigre-ecrans.jpg`. Laissés tels quels : le score, les bandeaux libres et la victoire, déjà repris.

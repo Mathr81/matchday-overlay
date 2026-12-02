@@ -23,7 +23,8 @@
       .fromTo(q('.head > .para'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.07 }, 0)
       .fromTo(q('.head > .para > *'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: OUT, stagger: 0.07 }, 0.15)
       .fromTo(q('.stat'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.06 }, 0.2)
-      .fromTo(q('.stat > *'), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.012 }, 0.4);
+      .fromTo(q('.stat > *'), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.012 }, 0.4)
+      .from(q('.stat .bar'), { scaleX: 0, transformOrigin: (i) => (i % 2 ? '0% 50%' : '100% 50%'), duration: 0.9, ease: OUT, stagger: 0.03 }, 0.45);
     return () => tl?.kill();
   });
 

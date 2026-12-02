@@ -2,6 +2,7 @@
   import gsap from 'gsap';
   import { getContext, onMount } from 'svelte';
   import type { Config } from '../../shared/types';
+  import Backdrop from './Backdrop.svelte';
   import { fit, leave, OUT } from './motion';
   import './tigre.css';
 
@@ -39,6 +40,7 @@
 
 <div class="tigre panel" bind:this={root} style:--tfs="{tall ? fit(config.texts.title, 44, 1450) : 44}px">
   <div class="back"></div>
+  <Backdrop {config} />
   <div class="rot">
     <div class="strip thin"></div>
     <div class="strip big">

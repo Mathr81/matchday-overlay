@@ -40,6 +40,9 @@
       .fromTo(q('.slab'), { '--p': 0 }, { '--p': 1, duration: 0.6, ease: OUT }, 0.3)
       .fromTo(q('.kicker'), { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: OUT }, 0.45)
       .fromTo(q('.num'), { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: OUT }, 0.5)
+      .fromTo(q('.bignum'), { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: OUT }, 0.5)
+      .to(q('.bignum'), { x: -40, duration: 4, ease: 'none' }, 1.4)
+      .fromTo(q('.team .crest'), { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.5, ease: 'back.out(2.2)' }, 0.78)
       .fromTo(chars, { yPercent: 115 }, { yPercent: 0, duration: 0.5, ease: OUT, stagger: 0.024 }, 0.52)
       .fromTo(q('.who'), { '--wd': 55 }, { '--wd': name.length > 16 ? 76 : 96, duration: 0.9, ease: OUT }, 0.52)
       .fromTo(q('.team'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT }, 0.7)
@@ -62,7 +65,7 @@
     tl.addLabel('out', second ? 6 : 4)
       .to(q('.card'), { y: 260, rotation: 30, opacity: 0, duration: 0.45, ease: 'power3.in', stagger: 0.04 }, 'out')
       .to(chars, { yPercent: -115, duration: 0.28, ease: 'power3.in', stagger: 0.01 }, 'out')
-      .to(q('.kicker, .num, .team > *'), { opacity: 0, duration: 0.2 }, 'out+=0.08')
+      .to(q('.kicker, .num, .team > *, .bignum'), { opacity: 0, duration: 0.2 }, 'out+=0.08')
       .to(q('.team, .slab'), { '--q': 1, duration: 0.5, ease: 'expo.inOut', stagger: 0.06 }, 'out+=0.14')
       .set(root, { autoAlpha: 0 }, 'out+=0.8');
     return () => tl?.kill();
@@ -81,6 +84,7 @@
   <div>
     <div class="slab para hatch">
       <div class="flash"></div>
+      {#if player}<span class="bignum" aria-hidden="true">{player.number}</span>{/if}
       <div class="kicker">
         <div class="labels">{#each labels[color] as label (label)}<span>{label}</span>{/each}</div>
       </div>
@@ -90,7 +94,7 @@
       </div>
       <i class="glint"></i>
     </div>
-    <div class="team para"><span>{team.name}</span><span class="min">{minute}</span></div>
+    <div class="team para"><span class="crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></span><span>{team.name}</span><span class="min">{minute}</span></div>
   </div>
 </div>
 
@@ -140,6 +144,22 @@
     flex-direction: column;
     justify-content: center;
     gap: 8px;
+  }
+  /* Grand numéro en contour derrière le nom, découpé par la plaque. */
+  .bignum {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    margin-top: -0.62em;
+    font-size: 220px;
+    --wd: 62;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(243, 238, 228, 0.18);
+    pointer-events: none;
+  }
+  .team .crest {
+    width: 30px;
+    height: 30px;
   }
   .flash {
     position: absolute;

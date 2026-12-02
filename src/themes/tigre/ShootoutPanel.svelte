@@ -1,9 +1,9 @@
 <script lang="ts">
   import gsap from 'gsap';
-  import { getContext, onMount } from 'svelte';
+  import { getContext, onMount, untrack } from 'svelte';
   import { lastKick } from '../../shared/lineup';
   import type { Config, ShootoutState, TeamId } from '../../shared/types';
-  import { leave, OUT } from './motion';
+  import { glint, leave, OUT } from './motion';
   import RollNumber from './RollNumber.svelte';
   import ShootoutPip from './ShootoutPip.svelte';
   import './tigre.css';
@@ -45,6 +45,21 @@
     if (sudden) gsap.fromTo(root.querySelector('.head'), { backgroundColor: '#F3EEE4' }, { backgroundColor: '#EF5407', duration: 0.8, delay: 0.2 });
   });
 
+  // Nouveau tir : la ligne de l'équipe s'allume en vert ou en rouge, un reflet la traverse ; un tir raté la secoue.
+  let seenKicks = untrack(() => shootout?.kicks.length ?? 0);
+  $effect(() => {
+    const kicks = shootout?.kicks ?? [];
+    const fresh = kicks.length > seenKicks;
+    seenKicks = kicks.length;
+    if (!fresh || !root) return;
+    const kick = kicks[kicks.length - 1];
+    const row = root.querySelectorAll<HTMLElement>('.row')[teams.indexOf(kick.team)];
+    if (!row) return;
+    gsap.fromTo(row.querySelector('.flare'), { opacity: 0.6, backgroundColor: kick.scored ? '#23d17a' : '#f0323c' }, { opacity: 0, duration: 1, ease: 'power2.out' });
+    glint([row.querySelector('.glint')!], 0.7);
+    if (!kick.scored) gsap.to(row, { keyframes: [{ x: -12 }, { x: 9 }, { x: -5 }, { x: 0 }], duration: 0.32, ease: 'none' });
+  });
+
   $effect(() => {
     if (!leaving) return;
     tl?.kill();
@@ -71,11 +86,21 @@
         {/each}
       </div>
       <span class="total"><RollNumber value={shootout?.score[team] ?? 0} /></span>
+      <i class="flare"></i><i class="glint"></i>
     </div>
   {/each}
 </div>
 
 <style>
+  .row {
+    position: relative;
+  }
+  .flare {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
   .shoot {
     position: absolute;
     left: 50%;

@@ -3,7 +3,7 @@
   import { getContext, onMount } from 'svelte';
   import type { Config, TeamConfig } from '../../shared/types';
   import Backdrop from './Backdrop.svelte';
-  import { fit, inkOn, leave, OUT } from './motion';
+  import { fit, glint, inkOn, leave, OUT } from './motion';
   import './tigre.css';
 
   // Composition : les lignes descendent en suivant l'inclinaison du thème, titulaires puis remplaçants.
@@ -31,7 +31,13 @@
       .fromTo(q('.starters .row'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.045 }, 0.45)
       .fromTo(q('.starters .row > *'), { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: OUT, stagger: 0.0225 }, 0.55)
       .fromTo(q('.label, .bench .row'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT, stagger: 0.045 }, 0.8)
-      .fromTo(q('.label > *, .bench .row > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.02 }, 0.9);
+      .fromTo(q('.label > *, .bench .row > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.02 }, 0.9)
+      // Plaque de l'équipe en bas à droite : elle glisse depuis le bord, le blason tombe dedans avec son anneau.
+      .fromTo(q('.hero'), { '--p': 0, x: 260 }, { '--p': 1, x: 0, duration: 0.8, ease: OUT }, 0.35)
+      .fromTo(q('.hero .big'), { scale: 2.4, rotation: -24, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.6)' }, 0.62)
+      .fromTo(q('.hero .ring'), { scale: 0.6, opacity: 1 }, { scale: 2.2, opacity: 0, duration: 0.8, ease: 'power2.out', immediateRender: false }, 0.75)
+      .add(glint(q('.heading .glint, .hero .glint')), 1.1)
+      .to(q('.hero .big'), { y: -10, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 1.4);
     return () => tl?.kill();
   });
 
@@ -46,7 +52,14 @@
   <div class="shade"></div>
   <Backdrop {config} />
   <div class="tile para"><div class="crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></div></div>
-  <div class="heading para hatch"><span>Composition</span><b>{team.name}</b></div>
+  <div class="heading para hatch"><span>Composition</span><b>{team.name}</b><i class="glint"></i></div>
+  {#if !tall}
+    <div class="hero para hatch">
+      <i class="glint"></i>
+      <div class="ring"></div>
+      <div class="big crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></div>
+    </div>
+  {/if}
 
   <div class="starters">
     {#each starters as p, i (p.id)}
@@ -103,6 +116,38 @@
   .heading b {
     font-size: var(--hfs);
     white-space: nowrap;
+  }
+  /* Grande plaque de l'équipe, coupée par le bord droit de l'écran. */
+  .hero {
+    position: absolute;
+    left: 1240px;
+    top: 650px;
+    width: 760px;
+    height: 360px;
+    --s: 90px;
+    background-color: var(--team);
+    display: grid;
+    place-items: center;
+  }
+  .hero .big {
+    width: 270px;
+    height: 270px;
+    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.35));
+  }
+  .hero .big.chip {
+    width: 250px;
+    height: 250px;
+  }
+  .hero .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 260px;
+    height: 260px;
+    margin: -130px 0 0 -130px;
+    border: 8px solid var(--w);
+    border-radius: 50%;
+    opacity: 0;
   }
   .starters {
     position: absolute;
