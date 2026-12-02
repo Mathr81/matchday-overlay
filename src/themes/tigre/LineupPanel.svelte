@@ -37,8 +37,8 @@
       .fromTo(q('.heading b'), { '--wd': 50 }, { '--wd': 100, duration: 1, ease: OUT }, 0.3)
       .fromTo(q('.starters .row'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.045 }, 0.45)
       .fromTo(q('.starters .row > *'), { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: OUT, stagger: 0.0225 }, 0.55)
-      .fromTo(q('.label, .bench .row, .chip'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT, stagger: { amount: Math.min(0.6, bench.length * 0.045) } }, 0.8)
-      .fromTo(q('.label > *, .bench .row > *, .chip > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: { amount: Math.min(0.7, bench.length * 0.04) } }, 0.9)
+      .fromTo(q('.label, .bench .row, .benchtag'), { '--p': 0 }, { '--p': 1, duration: 0.45, ease: OUT, stagger: { amount: Math.min(0.6, bench.length * 0.045) } }, 0.8)
+      .fromTo(q('.label > *, .bench .row > *, .benchtag > *'), { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: { amount: Math.min(0.7, bench.length * 0.04) } }, 0.9)
       // Plaque de l'équipe en bas à droite : elle glisse depuis le bord, le blason tombe dedans avec son anneau.
       .fromTo(q('.hero'), { '--p': 0, x: 260 }, { '--p': 1, x: 0, duration: 0.8, ease: OUT }, 0.35)
       .fromTo(q('.hero .big'), { scale: 2.4, rotation: -24, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.6)' }, 0.62)
@@ -83,8 +83,8 @@
     >
       <div class="label para"><span>Remplaçants</span></div>
       {#if flow}
-        <div class="chips" style:font-size="{chipSize}px">
-          {#each bench as p (p.id)}<div class="chip para"><span class="num">{p.number}</span><span>{p.name}</span></div>{/each}
+        <div class="benchtags" style:font-size="{chipSize}px">
+          {#each bench as p (p.id)}<div class="benchtag para"><span class="num">{p.number}</span><span>{p.name}</span></div>{/each}
         </div>
       {:else}
         {#each bench as p, i (p.id)}
@@ -250,13 +250,14 @@
   .bench.flow {
     left: 1130px;
   }
-  .chips {
+  /* « benchtag » et pas « chip » : chip est déjà le disque clair derrière un logo sombre. */
+  .benchtags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 2px;
     width: 720px;
   }
-  .chip {
+  .benchtag {
     height: 1.85em;
     --s: 0.46em;
     padding: 0 0.95em 0 0.85em;
@@ -269,7 +270,7 @@
     --wd: 84;
     white-space: nowrap;
   }
-  .chip .num {
+  .benchtag .num {
     width: auto;
   }
 
@@ -306,7 +307,7 @@
     padding: 0 50px 0 30px;
     font-size: calc(30px * var(--fit));
   }
-  :global(.tall) .chips {
+  :global(.tall) .benchtags {
     width: 960px;
   }
   :global(.tall) .bench .row {

@@ -364,3 +364,10 @@ Demande : « améliore aussi la page de contrôle ». Constat sur un téléphone
 Vérifié sur un écran de téléphone (390 × 844) : chaque onglet, saisie d'un but avec buteur puis barre d'annulation, liste de 30 joueurs, coupure du serveur de test pendant que la page est ouverte.
 
 **Incident pendant les essais.** L'utilisateur avait lancé son propre serveur (`pnpm start`, données réelles) sur le port 4455 pendant que je travaillais ; mes premiers essais de la page de contrôle sont partis vers lui. Effets : un but de test (Élèves, Noé Garcia) ajouté au journal du match, le panneau « Compo ELV » et le bandeau « Soutenez le BDT » retirés de l'antenne. Tout a été rétabli aussitôt par le serveur lui-même : le but est annulé (une ligne d'annulation suit la ligne du but dans `data/match.jsonl`, le score est revenu à 0 – 0, l'historique est vide), le panneau et le bandeau sont revenus. Depuis, mes essais tournent sur des ports à part (4477 pour le serveur, 5174 pour les pages). Le cas habituel (16 joueurs) passe par le même chemin qu'avant (contrôlé dans le code, pas recapturé).
+
+### Logo des profs ovale sur la composition (2 décembre)
+
+Remarque : « sur la page compo prof le rond beige du logo est étiré sur les côtés ça fait un ovale et en plus le logo au milieu est pas centré ».
+
+Cause : en ajoutant les étiquettes des remplaçants pour les effectifs nombreux, je les avais nommées `chip`, le nom déjà utilisé par le disque clair posé derrière un logo sombre. Le disque recevait la marge intérieure des étiquettes (d'où l'ovale) et leur glissement d'entrée (d'où le logo décalé). Seules les équipes à logo sombre étaient touchées, donc les profs. Étiquettes renommées `benchtag`. Mesuré après correction : disques de 130 × 130 et 250 × 250, logo centré au pixel près, en 16:9 et en 9:16 ; la composition à 30 élèves est inchangée.
+
