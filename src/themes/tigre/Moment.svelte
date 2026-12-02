@@ -32,12 +32,12 @@
     />
   {/if}
   {#if banner}
-    <Banner tag="But" sub="{cue.minute} · {team.name}" number={cue.scorer?.number ?? null} name={cue.scorer?.name ?? team.name} metaLabel={meta.label} metaValue={meta.value} color={team.color} {hurry} {ondone} />
+    <Banner tag="But" sub="{cue.minute} · {team.name}" number={cue.scorer?.number ?? null} name={cue.scorer?.name ?? team.name} metaLabel={meta.label} metaValue={meta.value} color={team.color} {team} {hurry} {ondone} />
   {/if}
 {:else if cue.type === 'goal_disallowed'}
   <Banner tag="But refusé" sub="{cue.minute} · {team.name}" number={cue.scorer?.number ?? null} name={cue.scorer?.name ?? team.name} color={ALERT} {hurry} {ondone} />
 {:else if cue.type === 'penalty'}
-  <Banner tag="Penalty" sub={cue.minute} name={team.name} color={team.color} hold={3} {hurry} {ondone} />
+  <Banner tag="Penalty" sub={cue.minute} name={team.name} color={team.color} {team} hold={3} {hurry} {ondone} />
 {:else if cue.type === 'penalty_missed'}
   <Banner tag="Penalty raté" sub="{cue.minute} · {team.name}" number={cue.player?.number ?? null} name={cue.player?.name ?? team.name} color={ALERT} {hurry} {ondone} />
 {:else if cue.type === 'card'}

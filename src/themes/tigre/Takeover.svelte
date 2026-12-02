@@ -168,17 +168,19 @@
   <div class="shade"></div>
   <div class="cam">
     <div class="rot" style:left="{R.left}px" style:top="{R.top}px" style:width="{R.w}px" style:height="{R.h}px" style:transform="rotate({R.a}deg)">
-      <div class="layer under" bind:this={under}></div>
+      <!-- Le liseré et le défilant vivent dans le calque noir : ils sont découpés avec lui et partent avec lui. -->
+      <div class="layer under" bind:this={under}>
+        <div class="stripe" style:left="{K - 400}px" style:top="{7 + K}px" style:width="{R.w + 800}px"></div>
+        <div class="strip" style:left="{K}px" style:top="{386 + K}px" style:width="{R.w}px">
+          <div class="marq">
+            {#each Array(8) as _, i (i)}<span>{marquee}</span><em>///</em>{/each}
+          </div>
+        </div>
+      </div>
       <div class="layer field" bind:this={field}>
         {#each rows as y, i (i)}
           <div class="row" style:top="{y + K}px" style:left="{box.x0 - 400 + K}px">{#each Array(9) as _, j (j)}<span>{word}</span>{/each}</div>
         {/each}
-      </div>
-      <div class="stripe"></div>
-      <div class="strip">
-        <div class="marq">
-          {#each Array(8) as _, i (i)}<span>{marquee}</span><em>///</em>{/each}
-        </div>
       </div>
       <div class="word ghost" aria-hidden="true">{word}</div>
       <div class="word ghost" aria-hidden="true">{word}</div>
@@ -255,9 +257,6 @@
   }
   .stripe {
     position: absolute;
-    left: -400px;
-    right: -400px;
-    top: 7px;
     height: 16px;
     background: var(--w);
     transform-origin: 0 50%;
@@ -265,9 +264,6 @@
   }
   .strip {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 386px;
     height: 54px;
     overflow: hidden;
   }

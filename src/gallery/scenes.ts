@@ -83,7 +83,8 @@ export function buildScene(id: SceneId, config: Config): Scene {
 
   const match = id === 'prematch' ? reduce([], config.format) : reduce(records, config.format);
   const panels: Partial<Record<SceneId, Panel>> = {
-    prematch: { type: 'prematch', kickoffAt: now + 5 * MIN + 12_000 },
+    // Arrondi à la minute : la scène est construite deux fois à l'ouverture, le panneau ne doit pas se rejouer.
+    prematch: { type: 'prematch', kickoffAt: Math.ceil(now / MIN) * MIN + 5 * MIN },
     'lineup-home': { type: 'lineup', team: 'home' },
     'lineup-away': { type: 'lineup', team: 'away' },
     halftime: { type: 'summary' },

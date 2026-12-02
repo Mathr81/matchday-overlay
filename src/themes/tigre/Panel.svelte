@@ -15,7 +15,7 @@
 {#if panel.type === 'prematch'}
   <PrematchPanel {config} kickoffAt={panel.kickoffAt} {offset} {leaving} {ongone} />
 {:else if panel.type === 'lineup'}
-  <LineupPanel team={config.teams[panel.team]} {leaving} {ongone} />
+  <LineupPanel team={config.teams[panel.team]} {config} {leaving} {ongone} />
 {:else if panel.type === 'summary'}
   <SummaryPanel {config} {match} motm={panel.motm} {leaving} {ongone} />
 {:else if panel.type === 'stats'}

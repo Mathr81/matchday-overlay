@@ -1,12 +1,13 @@
 <script lang="ts">
   import gsap from 'gsap';
   import { getContext, onMount } from 'svelte';
-  import type { TeamConfig } from '../../shared/types';
+  import type { Config, TeamConfig } from '../../shared/types';
+  import Backdrop from './Backdrop.svelte';
   import { fit, inkOn, leave, OUT } from './motion';
   import './tigre.css';
 
   // Composition : les lignes descendent en suivant l'inclinaison du thème, titulaires puis remplaçants.
-  let { team, leaving, ongone }: { team: TeamConfig; leaving: boolean; ongone: () => void } = $props();
+  let { team, config, leaving, ongone }: { team: TeamConfig; config: Config; leaving: boolean; ongone: () => void } = $props();
 
   const starters = $derived(team.players.filter((p) => p.starter));
   const bench = $derived(team.players.filter((p) => !p.starter));
@@ -43,6 +44,7 @@
 
 <div class="tigre panel" bind:this={root} style:--team={team.color} style:--ink={inkOn(team.color)} style:--hfs="{tall ? fit(team.name, 72, 900) : 92}px">
   <div class="shade"></div>
+  <Backdrop {config} />
   <div class="tile para"><div class="crest" class:chip={team.logoOnLight}><img src={team.logo} alt="" /></div></div>
   <div class="heading para hatch"><span>Composition</span><b>{team.name}</b></div>
 

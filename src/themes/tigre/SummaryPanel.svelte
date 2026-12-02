@@ -3,7 +3,8 @@
   import { onMount } from 'svelte';
   import { scorers, statRows } from '../../shared/summary';
   import type { Config, MatchState, TeamId } from '../../shared/types';
-  import { inkOn, leave, OUT } from './motion';
+  import Backdrop from './Backdrop.svelte';
+  import { glint, inkOn, leave, OUT } from './motion';
   import StatRows from './StatRows.svelte';
   import './tigre.css';
 
@@ -35,6 +36,8 @@
       .fromTo(q('.scorers li'), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: OUT, stagger: 0.05 }, 0.85)
       .fromTo(q('.stat'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.06 }, 1)
       .fromTo(q('.stat > *'), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.012 }, 1.15)
+      .from(q('.stat .bar'), { scaleX: 0, transformOrigin: (i) => (i % 2 ? '0% 50%' : '100% 50%'), duration: 0.9, ease: OUT, stagger: 0.03 }, 1.2)
+      .add(glint(q('.scoreline .glint')), 1.05)
       .fromTo(q('.motm > *'), { '--p': 0 }, { '--p': 1, duration: 0.5, ease: OUT, stagger: 0.08 }, 1.2);
     return () => tl?.kill();
   });
@@ -48,6 +51,7 @@
 
 <div class="tigre panel" bind:this={root}>
   <div class="shade"></div>
+  <Backdrop {config} />
   <div class="column">
     <div class="top">
       <div class="title para"><span>{title}</span></div>
@@ -61,13 +65,16 @@
       <div class="seg para side" style:background-color={home.color} style:color={inkOn(home.color)}>
         <div class="crest" class:chip={home.logoOnLight}><img src={home.logo} alt="" /></div>
         <span class="team">{home.name}</span>
+        <i class="glint"></i>
       </div>
       <div class="seg para hatch score">
         <span class="digits"><b>{match.score.home}</b></span><i class="slash"></i><span class="digits"><b>{match.score.away}</b></span>
+        <i class="glint"></i>
       </div>
       <div class="seg para side right" style:background-color={away.color} style:color={inkOn(away.color)}>
         <span class="team">{away.name}</span>
         <div class="crest" class:chip={away.logoOnLight}><img src={away.logo} alt="" /></div>
+        <i class="glint"></i>
       </div>
     </div>
 
@@ -97,7 +104,8 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: 110px;
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -136,6 +144,7 @@
     display: flex;
   }
   .seg {
+    position: relative;
     height: 176px;
     --s: 44px;
     display: flex;
@@ -253,6 +262,7 @@
   /* Vertical : équipe, score, équipe empilés sur la pente ; buteurs et stats resserrés. */
   :global(.tall) .column {
     top: var(--safe-top);
+    transform: none;
     gap: 18px;
   }
   :global(.tall) .top {

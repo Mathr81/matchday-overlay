@@ -307,3 +307,18 @@ Rayons de soleil qui s'ouvrent et tournent derrière le disque, lettres en géla
 - Le rendu et la fluidité dans vMix (navigateur intégré) et OBS. Le nouveau plein écran Tigre est plus lourd que l'ancien (grande surface découpée qui change à chaque image) ; il est fluide dans Chrome, à confirmer sur le PC de régie.
 - Les panneaux n'ont pas été refaits : ils gagnent seulement les largeurs de police qui fonctionnent enfin.
 - Le changement de plan sous le plein écran Tigre n'a pas été essayé dans vMix.
+
+### Retour du 2 décembre : Tigre sera le thème du match
+
+« Je pense que j'utiliserais le tigre, améliore le encore pour qu'il soit vraiment magnifique ! d'ailleurs j'ai remarqué un truc c'est que à la disparition du bandeau but le bas du bandeau avec les textes blancs disparait un peu après du coup ça fait vachement moins pro »
+
+- **Défaut corrigé** : à la sortie du plein écran « But », la bande noire du bas et son texte défilant restaient un instant seuls à l'écran. Le liseré blanc et le défilant vivent maintenant dans le calque noir : ils sont découpés avec lui et partent avec lui. Vérifié image par image (planche `06-tigre-but-16x9.jpg` refaite).
+- **Fond des panneaux plein écran** (`Backdrop.svelte`, avant-match, compositions, résumé) : lueur de chaque équipe sur son bord, nom de l'événement en contour qui dérive très lentement en biais, trois griffes qui traversent l'écran à l'ouverture. Le même langage que le but, pour que tout l'habillage se tienne.
+- **Avant-match** : les deux équipes accélèrent l'une vers l'autre et se percutent au centre. Au choc, éclair sur la jointure, l'écran tremble, les griffes traversent, les deux moitiés reculent un peu puis se posent, et le « vs » claque. Reflet sur les deux moitiés et sur le compte à rebours (planche `09-tigre-avant-match.jpg`).
+- **Résumé** : centré dans l'écran, reflet sur la ligne de score, barres de stats qui se tracent depuis le centre.
+- **Bandeau du buteur** : blason de l'équipe dans l'étiquette, grand numéro en contour derrière le nom, découpé par la plaque, qui glisse doucement.
+- Galerie : l'heure du coup d'envoi d'exemple est arrondie à la minute ; sans ça, l'avant-match se rejouait une fois à l'ouverture de la scène.
+
+Laissés tels quels après revue : le score (déjà retravaillé), les stats en direct, la séance de tirs au but, l'écran d'attente. Planche d'ensemble : `09-tigre-panneaux.jpg`.
+
+Vérifié : 51 tests, types sans erreur ; chaque changement filmé image par image en 16:9, l'avant-match et le bandeau aussi en 9:16. Pas vérifié : dans vMix.
