@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '@fontsource-variable/anybody/wdth-italic.css';
   import { onMount } from 'svelte';
   import { connect, savedToken, type Connection } from '../client/connection';
   import PinForm from '../client/PinForm.svelte';
@@ -22,6 +23,22 @@
     | { kind: 'field'; id: string; field: Field; team: TeamId };
 
   const UNDO_SECONDS = 10;
+
+  // Onglets en bas de l'écran, à portée du pouce : plus besoin de faire défiler toute la page pendant le match.
+  const TABS = { match: 'Match', antenne: 'Antenne', stats: 'Stats', journal: 'Journal' } as const;
+  type Tab = keyof typeof TABS;
+  let tab = $state<Tab>((sessionStorage.getItem('matchday-tab') as Tab) in TABS ? (sessionStorage.getItem('matchday-tab') as Tab) : 'match');
+  function show(t: Tab) {
+    tab = t;
+    sessionStorage.setItem('matchday-tab', t);
+    scrollTo({ top: 0 });
+  }
+
+  /** Nom court d'un panneau, pour le rappel « à l'antenne » de l'en-tête. */
+  function panelName(panel: Panel, config: Config): string {
+    if (panel.type === 'lineup') return `Compo ${config.teams[panel.team].code}`;
+    return { prematch: 'Avant-match', summary: 'Résumé', stats: 'Stats', shootout: 'Tirs au but', holding: 'Attente' }[panel.type];
+  }
 
   let snapshot = $state<Snapshot | null>(null);
   let offset = 0;
@@ -250,19 +267,26 @@
 {:else if snapshot}
   {@const { config, match, display } = snapshot}
   <main>
-    <header>
+    <header class:off={!online}>
       {#if snapshot.simulation}<div class="sim">Simulation — le vrai match n'est pas touché</div>{/if}
-      <div class="status" class:off={!online}>
-        {online ? 'Connecté' : 'Hors ligne — reconnexion…'} · {display.scoreVisible ? 'score à l\'antenne' : 'score masqué'}
+      {#if !online}<div class="lost">Connexion perdue — reconnexion… Les commandes partiront au retour.</div>{/if}
+      <div class="board">
+        <div class="score">
+          <span class="code" style:--c={config.teams.home.color}>{config.teams.home.code}</span>
+          <b>{match.score.home}</b><i>–</i><b>{match.score.away}</b>
+          <span class="code" style:--c={config.teams.away.color}>{config.teams.away.code}</span>
+        </div>
+        <div class="clock" class:paused={phase === 'paused'}>
+          <b>{clockText}</b>
+          <span><i class="dot" class:live={phase === 'running'}></i>{periodLabel(match.clock, config.format)}{phase === 'paused' ? ' · pause' : ''}</span>
+        </div>
       </div>
-      <div class="score">
-        <span class="code">{config.teams.home.code}</span>
-        <b>{match.score.home}</b><i>–</i><b>{match.score.away}</b>
-        <span class="code">{config.teams.away.code}</span>
-      </div>
-      <div class="clock">
-        <b>{clockText}</b>
-        <span>{periodLabel(match.clock, config.format)}{phase === 'paused' ? ' · en pause' : ''}</span>
+      <!-- Ce qui est à l'antenne en ce moment ; un appui le retire. -->
+      <div class="onair">
+        {#if !display.scoreVisible}<button class="chip warn" onclick={() => send({ type: 'set_score_visible', visible: true })}>Score masqué <span>×</span></button>{/if}
+        {#if display.panel}<button class="chip" onclick={() => send({ type: 'set_panel', panel: null })}>{panelName(display.panel, config)} <span>×</span></button>{/if}
+        {#if display.banner}<button class="chip" onclick={() => send({ type: 'set_banner', banner: null })}><em>{display.banner.title}</em> <span>×</span></button>{/if}
+        {#if display.scoreVisible && !display.panel && !display.banner}<span class="calm">À l'antenne : le score</span>{/if}
       </div>
     </header>
 
@@ -270,6 +294,7 @@
       <iframe class="preview" title="Aperçu de l'antenne" src="/overlay/16x9?bg"></iframe>
     {/if}
 
+    {#if tab === 'match'}
     <section class="teams">
       {#each teams as team (team)}
         <div class="team">
@@ -346,6 +371,9 @@
       {/if}
     </section>
 
+    {/if}
+
+    {#if tab === 'antenne'}
     <section class="block">
       <h2>Antenne</h2>
       <div class="pair">
@@ -404,6 +432,9 @@
       </form>
     </section>
 
+    {/if}
+
+    {#if tab === 'stats'}
     <section class="block">
       <h2>Stats</h2>
       {#each STAT_KEYS as key (key)}
@@ -418,6 +449,9 @@
       </button>
     </section>
 
+    {/if}
+
+    {#if tab === 'journal'}
     <section class="block">
       <h2>Historique</h2>
       {#each history as t (t.id)}
@@ -454,7 +488,18 @@
     </section>
 
     <button class="ghost danger" onclick={reset}>Nouveau match</button>
+    {/if}
   </main>
+
+  <nav class="tabs">
+    {#each Object.entries(TABS) as [id, label] (id)}
+      <button class:on={tab === id} onclick={() => show(id as Tab)}>
+        {label}
+        {#if id === 'antenne' && (display.panel || display.banner || !display.scoreVisible)}<i class="badge"></i>{/if}
+        {#if id === 'journal' && match.timeline.length}<small>{match.timeline.length}</small>{/if}
+      </button>
+    {/each}
+  </nav>
 
   {#if sheet}
     {@const s = sheet}
@@ -554,11 +599,78 @@
   header {
     position: sticky;
     top: 0;
-    z-index: 1;
-    background: #0a0a0a;
-    padding: 8px 0 12px;
+    z-index: 2;
+    margin: -12px -14px 0;
+    padding: 10px 14px 10px;
+    background: linear-gradient(#0a0a0a 85%, rgba(10, 10, 10, 0.92));
     border-bottom: 2px solid #ef5407;
-    text-align: center;
+  }
+  header.off {
+    border-bottom-color: #f0323c;
+  }
+  .lost {
+    background: #f0323c;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    animation: blink 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes blink {
+    to {
+      opacity: 0.65;
+    }
+  }
+  .board {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .onair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    min-height: 30px;
+    align-items: center;
+  }
+  .chip {
+    min-height: 30px;
+    max-width: 100%;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 0;
+    background: #ef5407;
+    color: #0a0a0a;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .chip em {
+    font-style: normal;
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chip span {
+    font-size: 17px;
+    line-height: 1;
+    opacity: 0.7;
+  }
+  .chip.warn {
+    background: #ffd21f;
+  }
+  .calm {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6f6a62;
   }
   .sim {
     background: #ffd21f;
@@ -569,42 +681,113 @@
     border-radius: 6px;
     margin-bottom: 6px;
   }
-  .status {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #23d17a;
-  }
-  .status.off {
-    color: #ff6a72;
+  .score,
+  .clock b,
+  .goal {
+    font-family: 'Anybody Variable', system-ui, sans-serif;
+    font-style: italic;
   }
   .score {
     display: flex;
     align-items: baseline;
-    justify-content: center;
-    gap: 12px;
-    font-size: 54px;
+    gap: 10px;
+    font-size: 46px;
     font-weight: 900;
+    font-variation-settings: 'wdth' 110;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
   }
   .score i {
     color: #ef5407;
     font-style: normal;
   }
   .code {
-    font-size: 18px;
-    font-weight: 700;
-    color: #a09a8e;
-    width: 52px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #d8d2c6;
+    padding-bottom: 3px;
+    border-bottom: 3px solid var(--c);
+  }
+  .clock {
+    text-align: right;
   }
   .clock b {
-    font-size: 26px;
+    display: block;
+    font-size: 30px;
+    font-weight: 900;
+    font-variation-settings: 'wdth' 100;
     font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  .clock.paused b {
+    color: #ffd21f;
   }
   .clock span {
-    display: block;
-    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 12px;
     color: #a09a8e;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #55514a;
+  }
+  .dot.live {
+    background: #23d17a;
+    box-shadow: 0 0 0 3px rgba(35, 209, 122, 0.25);
+  }
+  /* Onglets fixés en bas, à portée du pouce. */
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(10, 10, 10, 0.96);
+    border-top: 1px solid #262628;
+  }
+  .tabs button {
+    position: relative;
+    min-height: 50px;
+    border-radius: 12px;
+    background: transparent;
+    border-color: transparent;
+    color: #a09a8e;
+    font-size: 14px;
+  }
+  .tabs button.on {
+    background: #1c1c1e;
+    border-color: #333336;
+    color: #f3eee4;
+    box-shadow: inset 0 -3px 0 #ef5407;
+  }
+  .badge {
+    position: absolute;
+    top: 9px;
+    right: 14px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ef5407;
+  }
+  .tabs small {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    min-width: 18px;
+    padding: 1px 4px;
+    border-radius: 9px;
+    background: #333336;
+    color: #f3eee4;
+    font-size: 11px;
   }
   button {
     font: inherit;
@@ -632,7 +815,7 @@
   .teams,
   .pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
   .team {
@@ -644,10 +827,14 @@
     gap: 8px;
   }
   .goal {
-    min-height: 110px;
+    min-height: 120px;
     border: 0;
-    font-size: 24px;
+    font-size: 27px;
     font-weight: 900;
+    font-variation-settings: 'wdth' 92;
+    text-transform: uppercase;
+    background-image: repeating-linear-gradient(104deg, rgba(0, 0, 0, 0.08) 0 3px, transparent 3px 16px) !important;
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -758,7 +945,8 @@
   }
   .players {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* minmax(0, …) : un nom très long est coupé au lieu d'élargir la grille hors de l'écran. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .players button {
@@ -803,7 +991,7 @@
     position: fixed;
     left: 14px;
     right: 14px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(84px + env(safe-area-inset-bottom));
     z-index: 9;
     background: #f0323c;
     color: #fff;
@@ -925,7 +1113,7 @@
     position: fixed;
     left: 10px;
     right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    bottom: calc(78px + env(safe-area-inset-bottom));
     z-index: 4;
     display: grid;
     grid-template-columns: 1fr auto;

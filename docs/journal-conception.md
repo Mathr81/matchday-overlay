@@ -348,4 +348,19 @@ Essai avec 30 élèves (11 titulaires, 19 remplaçants, quelques noms longs) sur
 - La plaque de l'équipe (16:9) descend sous les étiquettes quand il y a de la place, et disparaît au-delà de 20 remplaçants.
 - Le contrôle sur téléphone tient déjà : la liste des joueurs défile, les joueurs sur le terrain en premier. L'admin accepte jusqu'à 40 joueurs par équipe.
 
-Vérifié par captures avec 30 élèves dans les deux formats (planches `11-tigre-compo-30*.jpg`). Le cas habituel (16 joueurs) passe par le même chemin qu'avant (contrôlé dans le code, pas recapturé).
+Vérifié par captures avec 30 élèves dans les deux formats (planches `11-tigre-compo-30*.jpg`).
+
+### Page de contrôle (2 décembre)
+
+Demande : « améliore aussi la page de contrôle ». Constat sur un téléphone : une seule colonne de plus de 2 000 pixels ; dès qu'on descend vers les stats ou les bandeaux, les boutons de but sont hors de l'écran ; l'état de la connexion n'est qu'une petite ligne verte ; rien ne dit ce qui est à l'antenne.
+
+- **Onglets en bas de l'écran**, à portée du pouce : Match (buts, cartons, remplacements, penalty, chrono), Antenne (score, aperçu, panneaux, bandeaux), Stats, Journal (historique, corrections, nouveau match). L'onglet Match tient sur un écran. Une pastille orange sur « Antenne » quand quelque chose y est affiché, le nombre de faits de match sur « Journal ». L'onglet choisi est retenu si la page se recharge.
+- **En-tête compact** toujours visible : score avec les sigles soulignés aux couleurs des équipes, chrono (jaune en pause, point vert quand il tourne), et la liste de ce qui est à l'antenne (score masqué, panneau, bandeau) ; un appui sur l'un d'eux le retire.
+- **Connexion perdue** : bandeau rouge en haut, bordure rouge, rappel que les commandes partiront au retour (c'était déjà le cas, on ne le voyait pas).
+- Police Anybody (celle de Tigre) pour le score, le chrono et les boutons de but.
+- **Défaut corrigé** : avec un nom long (« Maëlys Fontaine-Rousseau »), la grille des joueurs s'élargissait hors de l'écran et la troisième colonne était coupée. Les noms trop longs sont maintenant raccourcis.
+- Rien n'a été retiré : tous les boutons et les fenêtres de choix sont les mêmes, rangés dans les onglets. La barre d'annulation et les messages s'affichent au-dessus des onglets.
+
+Vérifié sur un écran de téléphone (390 × 844) : chaque onglet, saisie d'un but avec buteur puis barre d'annulation, liste de 30 joueurs, coupure du serveur de test pendant que la page est ouverte.
+
+**Incident pendant les essais.** L'utilisateur avait lancé son propre serveur (`pnpm start`, données réelles) sur le port 4455 pendant que je travaillais ; mes premiers essais de la page de contrôle sont partis vers lui. Effets : un but de test (Élèves, Noé Garcia) ajouté au journal du match, le panneau « Compo ELV » et le bandeau « Soutenez le BDT » retirés de l'antenne. Tout a été rétabli aussitôt par le serveur lui-même : le but est annulé (une ligne d'annulation suit la ligne du but dans `data/match.jsonl`, le score est revenu à 0 – 0, l'historique est vide), le panneau et le bandeau sont revenus. Depuis, mes essais tournent sur des ports à part (4477 pour le serveur, 5174 pour les pages). Le cas habituel (16 joueurs) passe par le même chemin qu'avant (contrôlé dans le code, pas recapturé).
